@@ -233,12 +233,6 @@ export default function Galeria() {
               {/* Degradê escuro em baixo para o texto ficar legível */}
               <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
 
-              {/* Etiqueta "online" no canto superior */}
-              <span className="absolute left-4 top-4 flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-slate-700 shadow">
-                <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                Online
-              </span>
-
               {/* Nome + botões de ação, ancorados ao fundo */}
               <div className="absolute inset-x-0 bottom-0 p-5">
                 <h3 className="text-2xl font-bold text-white drop-shadow">
