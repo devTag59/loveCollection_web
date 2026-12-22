@@ -14,7 +14,7 @@ export const router = createBrowserRouter([
     element: <Galeria />,
   },
   {
-    path:"/Marvel Page",
+    path:"/Marvel_Page",
     element: <MarvelPage />,
   },
   {

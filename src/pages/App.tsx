@@ -13,7 +13,7 @@ import { supabase } from '../../supabaseClient'
 
 // Caminho da página onde as informações são mostradas (a que usa GaleriaSessoes).
 // ALTERE para a rota que usa no seu router.
-const ROTA_GALERIA = '/momentos'
+const ROTA_GALERIA = '/Galeria'
 
 const MIN_FOTOS = 4 // mínimo de fotos por sessão
 const MAX_FOTOS = 10 // máximo de fotos por sessão

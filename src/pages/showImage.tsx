@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, } from 'react'
+import { useSearchParams } from 'react-router'
 import type { ReactNode } from 'react'
 import { supabase } from '../../supabaseClient'
 
@@ -410,38 +411,37 @@ export default function GaleriaSessoes() {
   // Vai buscar os dados uma única vez, quando o componente aparece.
   // Se o endereço tiver ?sessao=..., mostra apenas essa sessão
   // (útil para o link do QR Code); caso contrário mostra todas.
-  useEffect(() => {
-    const fetchDados = async () => {
-      const sessao = new URLSearchParams(window.location.search).get('sessao')
+  const [params] = useSearchParams()
+const conta = params.get('conta')
+const sessao = params.get('sessao')
 
-      let consultaFotos = supabase
-        .from('galeria')
-        .select('*')
-        .order('id', { ascending: true })
-      let consultaMensagens = supabase
-        .from('dedicatorias')
-        .select('*')
-        .order('ordem', { ascending: true })
+useEffect(() => {
+  const fetchDados = async () => {
+    setLoading(true)
+    setErro(null)
 
-      if (sessao) {
-        consultaFotos = consultaFotos.eq('sessao', sessao)
-        consultaMensagens = consultaMensagens.eq('sessao', sessao)
-      }
-
-      // As duas consultas correm ao mesmo tempo
-      const [fotos, mensagens] = await Promise.all([consultaFotos, consultaMensagens])
-
-      if (fotos.error) setErro(fotos.error.message)
-      else if (fotos.data) setImagens(fotos.data as Imagem[])
-
-      // Sem mensagens a página continua a funcionar só com as fotos
-      if (mensagens.error) console.warn('Mensagens indisponíveis:', mensagens.error.message)
-      else if (mensagens.data) setDedicatorias(mensagens.data as Dedicatoria[])
-
+    if (!conta) {
+      setErro('Link incompleto: falta a identificação da conta.')
       setLoading(false)
+      return
     }
-    fetchDados()
-  }, [])
+
+    const filtros = { p_conta: conta, p_sessao: sessao }
+    const [fotos, mensagens] = await Promise.all([
+      supabase.rpc('fotos_da_conta', filtros),
+      supabase.rpc('dedicatorias_da_conta', filtros),
+    ])
+
+    if (fotos.error) setErro(fotos.error.message)
+    else setImagens((fotos.data ?? []) as Imagem[])
+
+    if (mensagens.error) console.warn('Mensagens indisponíveis:', mensagens.error.message)
+    else setDedicatorias((mensagens.data ?? []) as Dedicatoria[])
+
+    setLoading(false)
+  }
+  fetchDados()
+}, [conta, sessao])
 
   // ---------- Estado: a carregar ----------
   if (loading) {
