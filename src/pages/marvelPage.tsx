@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode, CSSProperties } from 'react'
 import { supabase } from '../../supabaseClient'
+import { useSearchParams } from 'react-router'
+import AvaliacaoEstrelas from '../components/AvaliacaoEstrelas'
 
 // =====================================================================
 // TIPOS (os mesmos da outra galeria: usam as mesmas tabelas)
@@ -849,37 +851,38 @@ export default function GaleriaHerois() {
 
   // Vai buscar os dados uma única vez. Com ?sessao=... mostra só essa sessão
   // (é o que o link do QR Code usa); sem isso mostra todas.
+    // Lê do link a conta e, opcionalmente, a sessão
+  const [params] = useSearchParams()
+  const conta = params.get('conta')
+  const sessao = params.get('sessao')
+
   useEffect(() => {
     const fetchDados = async () => {
-      const sessao = new URLSearchParams(window.location.search).get('sessao')
+      setLoading(true)
+      setErro(null)
 
-      let consultaFotos = supabase
-        .from('galeria')
-        .select('*')
-        .order('id', { ascending: true })
-      let consultaMensagens = supabase
-        .from('dedicatorias')
-        .select('*')
-        .order('ordem', { ascending: true })
-
-      if (sessao) {
-        consultaFotos = consultaFotos.eq('sessao', sessao)
-        consultaMensagens = consultaMensagens.eq('sessao', sessao)
+      if (!conta) {
+        setErro('Link incompleto: falta a identificação da conta.')
+        setLoading(false)
+        return
       }
 
-      const [fotos, mensagens] = await Promise.all([consultaFotos, consultaMensagens])
+      const filtros = { p_conta: conta, p_sessao: sessao }
+      const [fotos, mensagens] = await Promise.all([
+        supabase.rpc('fotos_da_conta', filtros),
+        supabase.rpc('dedicatorias_da_conta', filtros),
+      ])
 
       if (fotos.error) setErro(fotos.error.message)
-      else if (fotos.data) setImagens(fotos.data as Imagem[])
+      else setImagens((fotos.data ?? []) as Imagem[])
 
-      // Sem mensagens a página continua a funcionar só com as fotos
       if (mensagens.error) console.warn('Mensagens indisponíveis:', mensagens.error.message)
-      else if (mensagens.data) setDedicatorias(mensagens.data as Dedicatoria[])
+      else setDedicatorias((mensagens.data ?? []) as Dedicatoria[])
 
       setLoading(false)
     }
     fetchDados()
-  }, [])
+  }, [conta, sessao])
 
   // ---------- Estado: a carregar ----------
   if (loading) {
@@ -1000,6 +1003,7 @@ export default function GaleriaHerois() {
           Não são citações dos filmes.
         </p>
       </section>
+      <AvaliacaoEstrelas/>
     </Moldura>
   )
 }

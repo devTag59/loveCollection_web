@@ -6,6 +6,7 @@ import { QRCode, useQRDownload } from 'react-qr-master'
 import html2canvas from 'html2canvas'
 import jsPDF from 'jspdf'
 import { supabase } from '../../supabaseClient'
+import FeedbackRecebido from '../components/FeedbackRecebido'
 
 // ---------------------------------------------------------------
 // CONFIGURAÇÃO
@@ -999,6 +1000,7 @@ export default function PaginaUnica() {
           Gerado em {new Date().toLocaleDateString('pt-PT')}
         </p>
       </div>
+      <FeedbackRecebido/>
     </Moldura>
   )
 }

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, } from 'react'
 import { useSearchParams } from 'react-router'
 import type { ReactNode } from 'react'
 import { supabase } from '../../supabaseClient'
+import AvaliacaoEstrelas from '../components/AvaliacaoEstrelas'
 
 // Estrutura de cada registo da tabela "galeria" (só fotos)
 type Imagem = {
@@ -538,6 +539,7 @@ useEffect(() => {
           </div>
         </Revelar>
       </section>
+      <AvaliacaoEstrelas/>
     </Moldura>
   )
 }
