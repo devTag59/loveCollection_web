@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router'
 import type { ReactNode } from 'react'
 import { supabase } from '../../supabaseClient'
 import AvaliacaoEstrelas from '../components/AvaliacaoEstrelas'
-
+import TelaBoasVindas from '../components/TelaBoasVindas'
 // Estrutura de cada registo da tabela "galeria" (só fotos)
 type Imagem = {
   id: number
@@ -50,6 +50,7 @@ const PLACEHOLDER =
        <text x="50%" y="50%" text-anchor="middle" fill="white" font-size="22" font-family="sans-serif">Sem foto</text>
      </svg>`
   )
+
 
 // Chave da sessão (linhas antigas, sem sessão, contam como sessões isoladas)
 const chaveSessao = (img: Imagem) => img.sessao ?? `solo-${img.id}`
@@ -128,6 +129,8 @@ function IconeCoracao({ className = 'h-7 w-7' }: { className?: string }) {
   )
 }
 
+
+ 
 // ---------------------------------------------------------------------
 // Hook: indica quando um elemento entra no ecrã (só dispara uma vez).
 // É isto que faz as coisas irem aparecendo à medida que a pessoa desce.
@@ -408,6 +411,8 @@ export default function GaleriaSessoes() {
   const [loading, setLoading] = useState(true)
   // Mensagem de erro (null quando está tudo bem)
   const [erro, setErro] = useState<string | null>(null)
+  // controla a abertura do presente
+  const [aberto, setAberto] = useState(false)
 
   // Vai buscar os dados uma única vez, quando o componente aparece.
   // Se o endereço tiver ?sessao=..., mostra apenas essa sessão
@@ -484,7 +489,16 @@ useEffect(() => {
       </Moldura>
     )
   }
-
+ if (!aberto) {
+  return (
+    <TelaBoasVindas
+      onAbrir={() => {
+        window.scrollTo(0, 0) // começa a história pelo topo
+        setAberto(true)
+      }}
+    />
+  )
+}
   // Fotos e dedicatórias numa só sequência
   const itens = construirSequencia(imagens, dedicatorias)
 
@@ -531,15 +545,15 @@ useEffect(() => {
       {/* Fecho */}
       <section className="flex min-h-[60vh] flex-col items-center justify-center px-6 text-center">
         <Revelar atraso={200}>
-          <div className="mx-auto mt-6 h-full w-fit rounded-sm bg-gradient-to-r from-rose-500 to-violet-500">
+          <div className="mx-auto mt-6 h-full w-fit rounded-sm ">
             <IconeCoracao className="mx-auto h-12 w-12 text-rose-400" />
-            <p className="mt-4 text-2xl font-bold text-slate-200">
+            <p className="mt-4 text-2xl font-bold text-gradient-to-r from-rose-500 to-violet-500">
               Obrigado por chegar até aqui amor ♥
             </p>
           </div>
         </Revelar>
       </section>
-      <AvaliacaoEstrelas/>
+      <AvaliacaoEstrelas/> 
     </Moldura>
   )
 }
