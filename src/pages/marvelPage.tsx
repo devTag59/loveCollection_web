@@ -180,6 +180,7 @@ function prepararMomentos(imagens: Imagem[]): Momento[] {
   })
 }
 
+
 // Junta fotos e dedicatórias: depois da ÚLTIMA foto de cada sessão
 // entra uma secção só com as dedicatórias dessa sessão.
 function construirSequencia(imagens: Imagem[], dedicatorias: Dedicatoria[]): Item[] {
