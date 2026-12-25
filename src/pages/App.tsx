@@ -1,8 +1,9 @@
 import "./App.css"
 import { useEffect, useRef, useState } from 'react'
-import type { ReactNode, DragEvent, FormEvent } from 'react'
+import type { ReactNode, DragEvent, FormEvent, ComponentProps} from 'react'
 import type { User } from '@supabase/supabase-js'
 import { QRCode, useQRDownload } from 'react-qr-master'
+
 import html2canvas from 'html2canvas'
 import jsPDF from 'jspdf'
 import { supabase } from '../../supabaseClient'
@@ -368,7 +369,16 @@ export default function PaginaUnica() {
   const [subTitulo, setSubTitulo] = useState<string>('Escaneie o código QR abaixo')
   const { ref, download } = useQRDownload()
   const pdfContainerRef = useRef<HTMLDivElement>(null)
-
+  const estiloQR: Omit<ComponentProps<typeof QRCode>, 'value'> = {
+  shape: 'rounded',
+  cornerStyle: 'rounded',
+  eyeShape: 'circle',
+  eyeColor: '#9f1239',
+  gradient: { type: 'linear', colors: ['#be123c', '#6d28d9'], rotation: 45 },
+  level: 'H',
+  label: 'Tenho um presente para ti',
+  labelStyle: 'pill',
+}
   // Link da coleção: muda com a conta e com o template
   const rotaTemplate = TEMPLATES.find((t) => t.id === template)!.rota
   const linkConta = utilizador
@@ -725,7 +735,7 @@ export default function PaginaUnica() {
 
             <div className="mt-6 flex justify-center rounded-3xl border-2 border-dashed border-rose-200 bg-rose-50/50 p-5">
               <div className="rounded-2xl bg-white p-3 shadow-md">
-                <QRCode ref={ref} value={link} size={256} />
+                <QRCode ref={ref} value={link} size={256} {...estiloQR} />
               </div>
             </div>
 
@@ -765,7 +775,7 @@ export default function PaginaUnica() {
         <h1 style={{ fontSize: '24px', margin: '0 0 8px 0' }}>{tituloPdf}</h1>
         <p style={{ fontSize: '14px', margin: '0 0 24px 0', color: '#555' }}>{subTitulo}</p>
         <div style={{ display: 'flex', justifyContent: 'center' }}>
-          <QRCode value={link} size={120} />
+          <QRCode value={link} size={200}{...estiloQR} />
         </div>
         <p style={{ fontSize: '12px', marginTop: '24px', color: '#888' }}>
           Gerado em {new Date().toLocaleDateString('pt-PT')}
